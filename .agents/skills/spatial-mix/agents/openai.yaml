@@ -1,0 +1,4 @@
+interface:
+  display_name: "Soundstage"
+  short_description: "Mix and export moving sounds in Soundstage"
+  default_prompt: "Use $spatial-mix to build a local moving-object mix and export a headphone preview and an editable ADM master."
