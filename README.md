@@ -2,7 +2,7 @@
 
 Mix moving sounds with Codex or a local browser editor. Both work on the same session. Place a train in front of you, send it past your right shoulder, then listen to the result on headphones. No Logic Pro, cloud audio service or API key is required.
 
-**[Listen to Night Crossing on headphones](https://raw.githubusercontent.com/daniel-p-green/codex-spatial-mixer/main/docs/night-crossing.mp3)** · 16 seconds · [Download the source](https://github.com/daniel-p-green/codex-spatial-mixer/archive/refs/heads/main.zip)
+**[Listen to Night Crossing on headphones](https://raw.githubusercontent.com/daniel-p-green/codex-spatial-mixer/main/docs/night-crossing.mp3)** · 16 seconds · [See listening mode](#listening-mode) · [Download the source](https://github.com/daniel-p-green/codex-spatial-mixer/archive/refs/heads/main.zip)
 
 ![Soundstage playing Night Crossing. Six track faders sit beside a perspective view of the train’s route, a picture monitor, a position editor and six waveform lanes.](docs/soundstage.jpg)
 
@@ -32,6 +32,16 @@ On Windows use `py -3.12 start.py`. The first launch installs NumPy, SciPy, Flas
 - **Bring your own media** with Import. Install [FFmpeg and ffprobe](https://ffmpeg.org/download.html) on your PATH for ordinary audio and video imports or an AAC movie. A build with libx264 is needed for video preview generation. The demo, supported ADM imports and PCM mix exports work without FFmpeg.
 
 The train, station, brakes, footsteps, signal and rain are synthesized locally from [original sound effects code](soundstage/demo.py). The illustrated station is a still generated for this demo. A project with video shows its moving picture instead.
+
+## Listening mode
+
+Select **Listen** in the header or press **L**. In a narrow window, look for the headphones icon. For the full Night Crossing demo, press **Home** and then **Space**. Leave the monitor on **Binaural** and listen for the train passing your right ear.
+
+![Night Crossing in listening mode. An orange train moves across the front of the listener. Its path curves to the right, above six synchronized waveforms.](docs/listening.jpg)
+
+Click a pin or a track name to follow a sound. The solid line shows where it has been and the dotted line shows where it goes next. Selecting a track keeps the rest of the mix playing. For overlapping sounds, click a pin with a count again to cycle through the group, or choose a track by name.
+
+Use **Mixer** or **Esc** to return to editing. Playback and the selected track carry over in both directions. This works with your own sessions, including projects with video.
 
 ## Choose an output
 
@@ -72,5 +82,13 @@ The project folder can contain full original picture files with their existing s
 ## Development and credits
 
 Run `python -m unittest discover -v` inside the environment. Tests use synthetic local media. Codec tests skip when the required tools are absent. To change the editor, use a current Node.js LTS release and run `cd ui && npm ci && npm run build`. Include the regenerated `soundstage/web` files with UI changes.
+
+To check the built editor in Chromium, run these optional commands from the repository root inside the same Python environment. Each test starts a temporary local session. The picture check needs FFmpeg with libx264.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python -m unittest -v ui.test_listen
+```
 
 The code is [MIT licensed](LICENSE). The measured headphone data is separately licensed under [Apache 2.0](spatial/LICENSE-SADIE.txt) by the University of York. Keep its [attribution and modification notice](spatial/NOTICE.md). Bundled UI dependencies retain [their own licenses](soundstage/web/third-party-licenses.txt). Soundstage is an independent project.

@@ -43,6 +43,12 @@ For a dense ADM import, use `path` with repeated `--key SECONDS X Y Z` arguments
 
 A fader sets a baseline between −60 and +12 dB. Level keys add a linearly interpolated offset in dB from −96 to +12. Object size ranges from 0 to 1. Distance modes are `near`, `mid`, `far` and `off`. Off uses the stereo pan in the headphone preview. The CLI also supports `--mute`, `--no-mute`, `--solo` and `--no-solo`. Mute takes precedence. Muted or excluded tracks retain their channel assignments as silence in ADM.
 
+## Listen back
+
+Press **L** in the editor to follow the mix without moving any objects. Choose **Binaural** for headphones or **Stereo** to compare the speaker mix. Click the project title to switch sessions. With an expanded picture, the first **Esc** closes the picture and the second returns to the mixer.
+
+Moving pins follow position keys. A line down to the floor shows height. The outer ring represents the fixed 7.1.2 bed, if present. Pin pulses follow individual track levels, including the effect of mute and solo. The bars around the headphones show the left and right frequency content of the whole mix. Like the output meters, these indicators read the signal before the monitor volume control.
+
 ## Open a master and print a mix
 
 ```sh

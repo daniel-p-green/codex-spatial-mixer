@@ -1,10 +1,10 @@
 import { Headphones, Speaker } from 'lucide-react'
-import { useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { clamp, color, number, position, putKey, round, type Key, type Track, type XYZ } from './model'
 
 type View = 'Room' | 'Top' | 'Front'
 type Props = {
-  tracks: Track[], selected: number, time: number, select: (i: number) => void,
+  hidden?: boolean, tracks: Track[], selected: number, time: number, select: (i: number) => void,
   change: (i: number, keys: Key[], group?: string) => void, stop: () => void,
   seek: (time: number) => void
 }
@@ -66,10 +66,13 @@ function Grid({ view }: { view: View }) {
   </g>
 }
 
-export function Field({ tracks, selected, time, select, change, stop, seek }: Props) {
+export function Field({ hidden, tracks, selected, time, select, change, stop, seek }: Props) {
   const [view, setView] = useState<View>('Room')
   const drag = useRef<{ i: number, offset: number[], origin: XYZ, group: string } | null>(null)
   const svg = useRef<SVGSVGElement>(null)
+  // Switching views can detach the SVG before it receives lostpointercapture.
+  useEffect(() => { if (hidden) drag.current = null }, [hidden])
+  if (hidden) return null
   const pointer = (e: PointerEvent) => new DOMPoint(e.clientX, e.clientY)
     .matrixTransform(svg.current!.getScreenCTM()!.inverse())
   const current = tracks[selected]
@@ -99,7 +102,7 @@ export function Field({ tracks, selected, time, select, change, stop, seek }: Pr
   }
   const move = (e: PointerEvent) => {
     const d = drag.current
-    if (!d) return
+    if (!d || !e.buttons || !svg.current?.hasPointerCapture(e.pointerId)) return
     const p = pointer(e)
     const xyz = coords(view, p.x - d.offset[0], p.y - d.offset[1], d.origin)
     change(d.i, putKey(tracks[d.i].keys, time, xyz), d.group)

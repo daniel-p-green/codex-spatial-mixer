@@ -1,8 +1,33 @@
-import { gain, projectURL, request, type Project, type Target, type Track } from './model'
+import { clamp, gain, projectURL, request, type Project, type Target, type Track } from './model'
 
 type Voice = {
   signature: string, buffer?: AudioBuffer, source?: AudioBufferSourceNode, volume?: GainNode,
-  abort?: AbortController, timeout?: number
+  abort?: AbortController, timeout?: number, envelope?: Float32Array, firstBlock?: number
+}
+
+export type Analysis = { levels: number[], attacks: number[], spectrum: number[][] }
+
+const rate = 60 // envelope samples per second, independent of the display clock
+const block = 48000 / rate
+const bands = 38
+
+// The monitor PCM already contains clip offsets, gain keys and spatial filters.
+// Measure power in both ears before scheduling the buffer, even for anti-phase audio.
+function unpack(pcm: Float32Array) {
+  const buffer = new AudioBuffer({ length: pcm.length / 2, numberOfChannels: 2, sampleRate: 48000 })
+  const l = buffer.getChannelData(0), r = buffer.getChannelData(1)
+  const envelope = new Float32Array(Math.ceil(l.length / block))
+  for (let k = 0; k < envelope.length; k++) {
+    const start = k * block, end = Math.min(l.length, start + block)
+    let power = 0
+    for (let j = start; j < end; j++) {
+      l[j] = pcm[2 * j]
+      r[j] = pcm[2 * j + 1]
+      power += l[j] * l[j] + r[j] * r[j]
+    }
+    envelope[k] = Math.sqrt(power / (2 * (end - start)))
+  }
+  return { buffer, envelope }
 }
 
 // Each track is rendered with the exact same filters as the offline print.
@@ -14,6 +39,7 @@ export class Monitor {
   private phones?: GainNode
   private meters: AnalyserNode[] = []
   private samples = new Float32Array(2048)
+  private frequencies = new Float32Array(this.samples.length / 2)
   private zero = 0
   private offset = 0
   private project?: Project
@@ -58,6 +84,45 @@ export class Monitor {
       for (const x of this.samples) peak = Math.max(peak, Math.abs(x))
       return 20 * Math.log10(Math.max(peak, 1e-5))
     })
+  }
+
+  // Read at the same absolute transport time used to draw the object positions.
+  // The two existing pre-volume analysers use the device's actual sample rate.
+  analyse(time: number): Analysis | undefined {
+    if (!this.active || !this.audio || !this.project || this.audio.currentTime < this.zero + this.offset) return
+    const sample = Math.floor(time * rate)
+    const levels: number[] = [], attacks: number[] = []
+    for (const track of this.project.tracks) {
+      const voice = this.voices.get(track.id)
+      const data = voice?.source && voice.envelope
+      const level = this.level(track) * gain(this.project.master)
+      // Include only complete blocks played by this source since a seek or replacement.
+      const first = voice?.firstBlock ?? 0
+      const power = (k: number) => clamp((20 * Math.log10((data?.[k] ?? 0) * level) + 57) / 39)
+      let peak = 0, attack = -1
+      if (data && sample < data.length && level) {
+        for (let i = 0; i < 30 && sample - i >= first; i++) {
+          const value = power(sample - i)
+          peak = Math.max(peak, value - i / 16)
+          if (attack < 0 && sample - i >= first + 2 && value > .32 && value - power(sample - i - 2) > .28) attack = i / 30
+        }
+      }
+      levels.push(peak)
+      attacks.push(attack)
+    }
+    const nyquist = this.audio.sampleRate / 2
+    const spectrum = this.meters.map(meter => {
+      meter.getFloatFrequencyData(this.frequencies)
+      const bin = (i: number) => Math.round(45 * Math.pow(Math.min(15000, nyquist) / 45, i / bands)
+        * meter.frequencyBinCount / nyquist)
+      return Array.from({ length: bands }, (_, i) => {
+        const start = bin(i), end = Math.max(start + 1, bin(i + 1))
+        let peak = -100
+        for (let j = start; j < end; j++) peak = Math.max(peak, this.frequencies[j])
+        return clamp((peak + 80) / 52)
+      })
+    })
+    return { levels, attacks, spectrum }
   }
 
   private update() {
@@ -106,16 +171,14 @@ export class Monitor {
             { track: t, target, duration: doc.duration }, ctl.signal)
           const pcm = new Float32Array(await res.arrayBuffer())
           if (ctl.signal.aborted || voice.signature !== signature) return
-          const buf = new AudioBuffer({ length: pcm.length / 2, numberOfChannels: 2, sampleRate: 48000 })
-          const l = buf.getChannelData(0), r = buf.getChannelData(1)
-          for (let j = 0; j < l.length; j++) { l[j] = pcm[2 * j]; r[j] = pcm[2 * j + 1] }
-          voice.buffer = buf
+          Object.assign(voice, unpack(pcm))
           if (this.active) this.startVoice(voice, t.id)
         } catch (e) {
           if (!ctl.signal.aborted) {
             this.pause()
             voice.signature = ''
             voice.buffer = undefined
+            voice.envelope = undefined
             this.fail(String(e))
           }
         } finally {
@@ -158,6 +221,7 @@ export class Monitor {
     vol.gain.value = replacing ? 0 : this.level(t)
     vol.gain.setTargetAtTime(this.level(t), when, .004)
     src.start(when, at)
+    v.firstBlock = Math.ceil(at * rate - 1e-7)
     v.source = src
     v.volume = vol
   }

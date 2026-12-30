@@ -13,7 +13,8 @@ function Slider({ value, min, max, step, name, change, reset }: {
     onDoubleClick={() => reset !== undefined && change(reset)}/>
 }
 
-export function Strips({ tracks, selected, select, change, add }: {
+export function Strips({ tracks, selected, select, change, add, hidden }: {
+  hidden?: boolean,
   tracks: Track[], selected: number, select: (i: number) => void,
   change: (i: number, patch: Partial<Track>, group?: string) => void, add: () => void
 }) {
@@ -24,7 +25,8 @@ export function Strips({ tracks, selected, select, change, add }: {
     if (item.offsetTop < box.scrollTop) box.scrollTop = item.offsetTop
     else if (item.offsetTop + item.offsetHeight > box.scrollTop + box.clientHeight)
       box.scrollTop = item.offsetTop + item.offsetHeight - box.clientHeight
-  }, [selected])
+  }, [selected, hidden])
+  if (hidden) return null
   return <section className="strips" aria-label="Mix tracks">
     <div className="section-heading">
       <h2>Tracks <span>({tracks.length})</span></h2>
@@ -86,10 +88,14 @@ export function Picture({ doc, session, time, playing, attach }: {
     if (!playing && !v.paused) v.pause()
   }, [playing, time, doc.video])
   useEffect(() => {
-    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') enlarge(false) }
-    window.addEventListener('keydown', escape)
-    return () => window.removeEventListener('keydown', escape)
-  }, [])
+    if (!large) return
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); enlarge(false) }
+    }
+    // Close the picture first. A second Escape can leave listening mode.
+    window.addEventListener('keydown', escape, true)
+    return () => window.removeEventListener('keydown', escape, true)
+  }, [large])
   return <div className={'picture' + (large ? ' expanded' : '')}>
     {doc.video && !failed ? <video ref={ref} playsInline muted preload="auto"
       src={projectURL(session) + '/picture/' + doc.video.proxy.split('/')[1]}
