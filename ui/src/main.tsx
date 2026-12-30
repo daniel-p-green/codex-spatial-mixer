@@ -8,6 +8,7 @@ import { Field } from './Field'
 import { Inspector, Picture, Strips } from './Tracks'
 import { Timeline, Transport } from './Timeline'
 import { api, clamp, projectURL, type Catalog, type Project, type Target, type Track } from './model'
+import logo from './soundstage.svg'
 import './style.css'
 import './listen.css'
 
@@ -287,9 +288,7 @@ function App() {
     if (!panel && !listening && e.dataTransfer.files.length) modal('import', Array.from(e.dataTransfer.files))
   }}>
     <header>
-      <div className="brand"><svg width="31" height="34" viewBox="0 0 31 34" fill="none" role="img" aria-label="Soundstage">
-        <path d="M3 12v10M8 6v22M13 3v28M18 6v22M23 9v16M28 13v8" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
-      </svg><h1>Soundstage</h1></div>
+      <div className="brand"><img src={logo} alt="" width="24" height="24"/><h1>Soundstage</h1></div>
       <button className="project-name outline" onClick={() => modal('open')} title="Open or create a project">
         <span>{doc.title}</span><ChevronDown size={18}/></button>
       <button className="icon status" aria-label={saveState === 'saved' ? 'Changes saved' : saveState === 'error' ? 'Retry save' : 'Saving'}

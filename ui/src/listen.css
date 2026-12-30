@@ -30,7 +30,7 @@ header .project-name { min-width:0 }
 .listening header > :not(.brand,.mode-toggle) { display:none }
 .listening header .brand { display:flex; padding:0; margin:0; gap:.67rem; border:0; text-shadow:0 2px 9px #050b10 }
 .listening .brand h1 { display:block; font-size:clamp(1.4rem,1.7vw,2rem); letter-spacing:-.046em }
-.listening .brand svg { display:block; width:1.67rem; height:auto }
+.listening .brand img { display:block; width:1.67rem; height:auto }
 .listening .mode-toggle {
   height:2.65rem; padding:0 .95rem; pointer-events:auto; gap:.56rem; border-radius:.56rem;
   font-size:1rem; background:#0f161bd9; border-color:#71808a99
@@ -174,7 +174,7 @@ header .project-name { min-width:0 }
 
   .listening .listening-focus { display:none }
   .listening .brand h1 { font-size:clamp(1.45rem,3.8vw,2.85rem) }
-  .listening .brand svg { width:clamp(1.52rem,4vw,2.9rem) }
+  .listening .brand img { width:clamp(1.52rem,4vw,2.9rem) }
   .listening .listening-title svg { width:clamp(1.24rem,2.9vw,2rem); height:auto }
   .listening .mode-toggle { font-size:clamp(1rem,2.25vw,1.53rem); height:2.35em }
   .listening .mode-toggle svg { width:1.07em; height:1.07em }
@@ -201,7 +201,7 @@ header .project-name { min-width:0 }
 @media (max-width:620px) {
   .workbench.listening { --width:clamp(99px,28vw,135px); grid-template-rows:minmax(0,1fr) 64px minmax(224px,33.7%) }
   .listening .brand h1 { font-size:1.26rem }
-  .listening .brand svg { width:1.38rem }
+  .listening .brand img { width:1.38rem }
   .listening .mode-toggle { font-size:.9rem; min-height:36px }
   .listening .transport { display:grid; gap:0 .48rem; grid-template-columns:auto minmax(0,1fr) auto auto; align-content:center }
   .listening .transport .icon { width:2rem; height:2.9rem }
@@ -281,7 +281,7 @@ header .project-name { min-width:0 }
   .listening:has(.rows > :last-child:nth-child(-n+2)) { grid-template-rows:minmax(176px,1fr) 46px 29% }
   .listening header { height:45px }
   .listening .brand h1 { font-size:1.15rem }
-  .listening .brand svg { width:1.25rem }
+  .listening .brand img { width:1.25rem }
   .listening .mode-toggle { height:2rem; font-size:.89rem; padding:0 .46rem }
   .listening .with-video .picture:not(.expanded) { margin-top:44px; height:38% }
   .listening .with-video .listening-info { margin-bottom:.35rem }

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" role="img" aria-label="Soundstage">
+<rect width="16" height="16" rx="3.5" fill="#181818"/>
+<path d="M2 10V8a6 6 0 0 1 12 0v2" stroke="#fff" stroke-width="1.6"/>
+<path fill="#fff" d="M1.2 10A2.8 2.8 0 0 1 4 7.2v5.6A2.8 2.8 0 0 1 1.2 10Zm13.6 0A2.8 2.8 0 0 0 12 7.2v5.6a2.8 2.8 0 0 0 2.8-2.8ZM8 6.4l2.9 1.65L8 9.7l-2.9-1.65Zm-3 2.6 2.55 1.45v3.15L5 12.15Zm6 0-2.55 1.45v3.15L11 12.15Z"/>
+</svg>
