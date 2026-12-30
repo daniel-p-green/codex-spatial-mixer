@@ -61,7 +61,7 @@ input[type=range]::-moz-range-thumb { height:.79rem; width:.79rem; border:0; bac
 header,.transport,.section-heading,.strip-head,.strip-fader,.inspect-title,.size-control,.mode-control,.key-controls,.position > div,.paired,.modal-heading,.modal-actions { display:flex; align-items:center }
 header { border-bottom:1px solid var(--edge); padding:0 .85rem 0 1.35rem; gap:1.05rem }
 .brand { display:flex; align-items:center; gap:.94rem; padding-right:1.4rem; border-right:1px solid var(--edge); height:2.25rem; margin-right:.5rem }
-.brand svg { color:var(--orange); width:1.9rem; height:2.13rem }
+.brand img { flex:none; width:1.9rem; height:auto }
 header .outline,header .primary { height:2.33rem; font-size:1.07rem; padding:0 .95rem }
 header .project-name { gap:1rem; max-width:35vw; font-weight:500 }
 .project-name span,.track-name strong,.lane-name strong,.inspect-title h2 { display:block; white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
@@ -266,7 +266,7 @@ dialog input:not([type=range]),dialog select { width:100%; height:2.4rem; font-s
   .transport { position:sticky; z-index:3; bottom:0; padding-inline:.6rem }
   header { padding:0 .75rem; gap:.65rem }
   .brand { gap:.55rem; padding-right:.8rem; margin:0 }
-  .brand svg { width:1.65rem }
+  .brand img { width:1.65rem }
   .brand h1 { font-size:1.25rem }
   header .outline,header .primary { padding:0 .7rem }
   header .project-name { max-width:26vw; gap:.5rem }
