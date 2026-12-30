@@ -50,3 +50,5 @@ node_modules/
 **/project.json
 **/.edit.lock
 !/docs/night-crossing.mp3
+
+/browser-failures/

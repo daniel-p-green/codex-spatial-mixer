@@ -1,5 +1,7 @@
 # Soundstage
 
+[![Compatibility](https://github.com/daniel-p-green/codex-spatial-mixer/actions/workflows/compatibility.yml/badge.svg?branch=main)](https://github.com/daniel-p-green/codex-spatial-mixer/actions/workflows/compatibility.yml)
+
 Mix moving sounds with Codex or a local browser editor. Both work on the same session. Place a train in front of you, send it past your right shoulder, then listen to the result on headphones. No Logic Pro, cloud audio service or API key is required.
 
 **[Listen to Night Crossing on headphones](https://raw.githubusercontent.com/daniel-p-green/codex-spatial-mixer/main/docs/night-crossing.mp3)** · 16 seconds · [See listening mode](#listening-mode) · [Download the source](https://github.com/daniel-p-green/codex-spatial-mixer/archive/refs/heads/main.zip)
@@ -90,5 +92,7 @@ python -m pip install playwright
 python -m playwright install chromium
 python -m unittest -v ui.test_listen
 ```
+
+[GitHub Actions](.github/workflows/compatibility.yml) runs on Windows, Ubuntu and macOS with Python 3.12 for pushes and pull requests. It installs Soundstage with the launcher and runs the core tests. Apple codec and Core Audio checks depend on native support. The browser job runs the tests above and imports a generated 44.1 kHz WAV, moves it across the listener, measures both channels of the binaural export and plays the reimported ADM file in Chromium. To reproduce that job locally, install the browser dependencies above and FFmpeg, then run `python -m ui.check_compatibility`. Failed browser checks save screenshots in `browser-failures/`.
 
 The code is [MIT licensed](LICENSE). The measured headphone data is separately licensed under [Apache 2.0](spatial/LICENSE-SADIE.txt) by the University of York. Keep its [attribution and modification notice](spatial/NOTICE.md). Bundled UI dependencies retain [their own licenses](soundstage/web/third-party-licenses.txt). Soundstage is an independent project.
